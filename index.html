@@ -126,10 +126,101 @@
             <a href="https://www.instagram.com/kv.afterhour/" target="_blank" rel="noreferrer">Instagram <span>↗</span></a>
           </div>
           <a class="resume-link" href="https://drive.google.com/file/d/1dwy0xGGg9WRP2YoZO8irs3BWg3qnXiU5/view?usp=sharing" target="_blank" rel="noreferrer">Download Resume <span>↓</span></a>
+
+          <details class="privacy-note" id="privacy-notice">
+            <summary>Privacy &amp; analytics</summary>
+            <p>This portfolio is operated by Keerthivasan. Contact: <a href="mailto:krvasan2003@gmail.com">krvasan2003@gmail.com</a>.</p>
+            <p>If you accept analytics, Google Analytics 4 uses cookies and browser identifiers to measure page visits, traffic sources, device/browser information, and approximate location. Reports help me understand how people find and use this portfolio. Analytics does not reveal your Instagram username or identity. Advertising features are disabled.</p>
+            <p>Analytics loads only after you accept. Your choice is stored in this browser. Rejecting analytics keeps the portfolio available. You can change your choice or withdraw consent below. Global Privacy Control is respected. Hosting and external services may process requests according to their own policies.</p>
+            <p>Google processes analytics data on its systems, which may be outside your country. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">how Google uses data from sites using its services</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google's Privacy Policy</a>.</p>
+            <button type="button" class="analytics-choice" id="analytics-settings">Analytics preferences</button>
+            <button type="button" class="analytics-choice" id="analytics-withdraw">Withdraw analytics consent</button>
+          </details>
           <footer>© <span id="year"></span> Keerthivasan</footer>
         </div>
       </section>
     </main>
     <script src="script.js"></script>
+
+    <style>
+      .analytics-notice { position:fixed; bottom:16px; left:16px; right:16px; z-index:100; max-width:560px; margin-left:auto; background:#111; border:1px solid #444; padding:20px; color:#ddd; font:14px/1.6 sans-serif; }
+      .analytics-notice[hidden] { display:none; }
+      .analytics-notice p { margin:0 0 12px; }
+      .analytics-notice button, .analytics-choice { background:#151515; color:#eee; border:1px solid #666; padding:9px 16px; cursor:pointer; font:inherit; margin:4px 8px 4px 0; }
+      .analytics-notice a, .privacy-note a { color:#eee; text-decoration:underline; }
+      .privacy-note { margin-top:28px; color:#aaa; font-size:13px; line-height:1.7; }
+      .privacy-note summary { cursor:pointer; color:#ccc; }
+    </style>
+    <aside class="analytics-notice" id="analytics-notice" aria-label="Optional website analytics" hidden>
+      <p>This site uses optional Google Analytics cookies to understand visits and traffic sources, including Instagram. <a href="#privacy-notice" id="analytics-privacy-link">Privacy details</a></p>
+      <button type="button" id="analytics-accept">Accept analytics</button>
+      <button type="button" id="analytics-reject">Reject analytics</button>
+    </aside>
+    <script>
+      (function () {
+        'use strict';
+        var measurementId = 'G-GN6L6CQ50V';
+        var choiceKey = 'portfolio-analytics-consent-v1';
+        var notice = document.getElementById('analytics-notice');
+        var started = false;
+        function savedChoice() { try { return localStorage.getItem(choiceKey); } catch (_) { return null; } }
+        function saveChoice(value) { try { localStorage.setItem(choiceKey, value); } catch (_) {} }
+        function cleanUrl(value) {
+          try {
+            var url = new URL(value);
+            var clean = new URL(url.origin + url.pathname);
+            ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (key) {
+              if (url.searchParams.has(key)) clean.searchParams.set(key, url.searchParams.get(key));
+            });
+            return clean.href;
+          } catch (_) { return ''; }
+        }
+        function startAnalytics() {
+          if (started || navigator.globalPrivacyControl === true) return;
+          started = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('consent', 'default', {
+            analytics_storage: 'granted', ad_storage: 'denied',
+            ad_user_data: 'denied', ad_personalization: 'denied'
+          });
+          window.gtag('js', new Date());
+          window.gtag('config', measurementId, {
+            allow_google_signals: false, allow_ad_personalization_signals: false,
+            page_location: cleanUrl(location.href),
+            page_referrer: document.referrer ? cleanUrl(document.referrer) : ''
+          });
+          var tag = document.createElement('script');
+          tag.async = true;
+          tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          document.head.appendChild(tag);
+        }
+        document.getElementById('analytics-accept').addEventListener('click', function () {
+          saveChoice('accepted'); notice.hidden = true; startAnalytics();
+        });
+        document.getElementById('analytics-reject').addEventListener('click', function () {
+          saveChoice('rejected'); notice.hidden = true;
+        });
+        document.getElementById('analytics-privacy-link').addEventListener('click', function () {
+          document.getElementById('privacy-notice').open = true;
+        });
+        document.getElementById('analytics-settings').addEventListener('click', function () { notice.hidden = false; });
+        document.getElementById('analytics-withdraw').addEventListener('click', function () {
+          window['ga-disable-' + measurementId] = true;
+          saveChoice('rejected');
+          if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'denied' });
+          document.cookie.split(';').forEach(function (part) {
+            var name = part.split('=')[0].trim();
+            if (!/^_ga(?:_|$)/.test(name)) return;
+            ['', '; domain=' + location.hostname, '; domain=.' + location.hostname].forEach(function (domain) {
+              document.cookie = name + '=; Max-Age=0; path=/' + domain + '; SameSite=Lax; Secure';
+            });
+          });
+          location.reload();
+        });
+        if (savedChoice() === 'accepted') startAnalytics();
+        else if (!savedChoice() && navigator.globalPrivacyControl !== true) notice.hidden = false;
+      })();
+    </script>
   </body>
 </html>
