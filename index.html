@@ -199,6 +199,7 @@
           saveChoice('accepted'); notice.hidden = true; startAnalytics();
         });
         document.getElementById('analytics-reject').addEventListener('click', function () {
+          if (started) { document.getElementById('analytics-withdraw').click(); return; }
           saveChoice('rejected'); notice.hidden = true;
         });
         document.getElementById('analytics-privacy-link').addEventListener('click', function () {
