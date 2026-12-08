@@ -19,7 +19,7 @@ links.forEach(link=>link.addEventListener("click",()=>{
 const observer=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
     if(!entry.isIntersecting)return;
-    links.forEach(link=>link.classList.toggle("active",link.getAttribute("href")===\`#\${entry.target.id}\`));
+    links.forEach(link=>link.classList.toggle("active",link.getAttribute("href")===`#${entry.target.id}`));
   });
 },{rootMargin:"-42% 0px -48% 0px",threshold:0});
 sections.forEach(section=>observer.observe(section));
